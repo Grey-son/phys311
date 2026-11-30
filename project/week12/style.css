@@ -295,6 +295,9 @@ button:disabled {
     height: 100%;
 
     touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+
     cursor: crosshair;
 }
 

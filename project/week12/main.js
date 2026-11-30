@@ -262,14 +262,16 @@ function resizeCanvas() {
 
     const dpr = window.devicePixelRatio || 1;
 
+    const rect = canvas.getBoundingClientRect();
+
     const width = Math.max(
         1,
-        Math.round(window.innerWidth * dpr)
+        Math.round(rect.width * dpr)
     );
 
     const height = Math.max(
         1,
-        Math.round(window.innerHeight * dpr)
+        Math.round(rect.height * dpr)
     );
 
     if (
@@ -859,6 +861,18 @@ window.addEventListener("resize", () => {
         resizeCanvas();
     }
 });
+
+// Handle mobile browser viewport changes.
+if (window.visualViewport) {
+    window.visualViewport.addEventListener(
+        "resize",
+        () => {
+            if (gameActive && world) {
+                resizeCanvas();
+            }
+        }
+    );
+}
 
 attachVerificationTests(() => currentLevel);
 requestAnimationFrame(frame);
