@@ -7,7 +7,7 @@ and resets the ball to the previous starting position.
 
 ## Live Link
 
-link
+[link](https://grey-son.github.io/phys311/)
 
 ## What it does
 
@@ -46,6 +46,9 @@ tangential velocity of the ball to the surface
 
 ## Validation
 
+**Integrator Comparison**
+Comparison of the performance of velocity verlet vs euler-cromer
+
 **Convergence Table**
 For a headless run of a controlled shot in level 1
 ┌─────────┬─────────┬───────┬─────────────────┬───────────────┬─────────────┐
@@ -60,6 +63,17 @@ Implied orders: [ '2.003', '2.016', '2.070' ]
 Mean implied order: 2.030
 Expected VelocityVerlet order: approximately 2.
 
+**Conservation Results**
+| \(index\) | integrator | dt | duration | steps | energyDriftPct | maxEnergyDriftPct | momentumDriftPct | angularMomentumDriftPct | E0 | Efinal | p0 | pFinal | L0 | Lfinal |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 'Velocity Verlet' | 0\.00417 | 60 | 14400 | 4\.31969e\-10 | 9\.95176e\-10 | 2\.69430e\-13 | 3\.55271e\-13 | \-0\.12 | \-0\.11999 | 0\.72111 | 0\.72111 | 1 | 1\.00000 |
+| 1 | 'Euler\-Cromer' | 0\.00417| 60 | 14400 | 0\.000381 | 0\.000904 | 4\.40673e\-13 | 6\.92779e\-12 | \-0\.12 | \-0\.11999 | 0\.72111 | 0\.72111 | 1 | 0\.99999 |
+Momentum: |Δp|/|p₀| = 2.6943e-13% (Velocity Verlet)
+Angular momentum: max |ΔL/L₀| = 3.5527e-13% (Velocity Verlet)
+Integrator energy-drift difference (max): 9.0422e-4 percentage points
+Stress sweep: 6 maximum-pull launch directions per supplied level; 30 s each; dt=1/240 s; e=1; friction=0
+Worst case: level02, pull (0, 8), max |ΔE/E₀|=0.015726% at t=28.267 s; collisions=19; peak speed=32.7488 (7200 steps)
+
 ## Limitations
 
 Currently there is no resting check for shots, so the game is incredibly easy to
@@ -68,7 +82,7 @@ exploit. Additionally, levels are repetitive and few, lacking in unique content.
 ## Architecture
 
 No dependencies outside of box standard JS. Project Architecture outlined in 
-"What it does" section
+"What it does" section.
 
 ## How to run locally
 

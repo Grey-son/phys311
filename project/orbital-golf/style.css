@@ -149,8 +149,12 @@ button:disabled {
 
 .menu-footer {
     margin-top: 60px;
+}
+
+.menu-notice {
+    margin-top: 5px;
     color: #64748b;
-    font-size: 0.8rem;
+    font-size: 0.8rem; 
 }
 
 
