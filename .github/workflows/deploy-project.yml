@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "project/week12/**"
+      - "project/orbital-golf/**"
       - ".github/workflows/deploy-project.yml"
   workflow_dispatch:
 
@@ -33,7 +33,7 @@ jobs:
       - name: Upload Project
         uses: actions/upload-pages-artifact@v3
         with:
-          path: project/week12
+          path: project/orbital-golf
 
       - name: Deploy to GitHub Pages
         id: deployment
