@@ -14,14 +14,19 @@ export class BodyCollisions {
         if (vn>0) {return false}
         if (b1.invMass + b2.invMass === 0) {return false}
 
-        if (v_rel.length()>this.eps) {
-            const J = -(1+this.e)*vn/(b1.invMass+b2.invMass)
-            b1.vel.addScaled(-J*b1.invMass,n)
-            b2.vel.addScaled(J*b2.invMass,n)
-        } 
-        if (v_rel.length()<=this.eps) {
-            b1.vel.addScaled(-b1.vel.dot(vn), n)
-            b2.vel.addScaled(-b2.vel.dot(vn), n)
+        if (Math.abs(vn) <= this.eps) {
+            // Resting contact
+            const J = -vn / (b1.invMass + b2.invMass);
+
+            b1.vel.addScaled(-J * b1.invMass, n);
+            b2.vel.addScaled(J * b2.invMass, n);
+        } else {
+            // Normal collision response
+            const J = -(1 + this.e) * vn /
+                (b1.invMass + b2.invMass);
+
+            b1.vel.addScaled(-J * b1.invMass, n);
+            b2.vel.addScaled(J * b2.invMass, n);
         }
 
         const overlap = b1.radius + b2.radius - dist

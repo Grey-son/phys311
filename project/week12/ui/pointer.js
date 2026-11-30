@@ -19,12 +19,16 @@ export function bindPointer({
     let pointerWorld = null;
     let pointerStart = null;
 
+    // Track the active mouse or touch pointer.
+    let activePointerId = null;
+
     function onPointerDown(event) {
 
         // Only accept the primary pointer.
         if (
-            !event.isPrimary ||
-            event.button !== 0 ||
+            event.isPrimary === false ||
+            activePointerId !== null ||
+            (event.pointerType === "mouse" && event.button !== 0) ||
             isDragging() ||
             isWon()
         ) return;
@@ -33,6 +37,9 @@ export function bindPointer({
         if (event.target.closest("button, input, select, textarea, a")) {
             return;
         }
+
+        event.preventDefault();
+        activePointerId = event.pointerId;
 
         const point = eventToWorld(
             event,
@@ -55,7 +62,11 @@ export function bindPointer({
 
         setPullVector(getPullVector().zero());
 
-        canvas.setPointerCapture(event.pointerId);
+        try {
+            canvas.setPointerCapture(event.pointerId);
+        } catch (error) {
+            console.warn("Pointer capture unavailable:", error);
+        }
 
         event.preventDefault();
 
@@ -64,7 +75,9 @@ export function bindPointer({
 
     function onPointerMove(event) {
 
-        if (!isDragging()) return;
+        if (
+            !isDragging() || event.pointerId !== activePointerId
+        ) return;
 
         pointerWorld = eventToWorld(
             event,
@@ -87,7 +100,9 @@ export function bindPointer({
 
     function releasePointer(event) {
 
-        if (!isDragging()) return;
+        if (
+            !isDragging() || event.pointerId !== activePointerId
+        ) return;
 
         // Capture the final pointer position in case the last
         // pointermove event was not delivered.
@@ -105,6 +120,8 @@ export function bindPointer({
         }
 
         setDragging(false);
+        
+        activePointerId = null;
 
         const projectile = getProjectile();
 

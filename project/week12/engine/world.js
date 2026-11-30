@@ -39,6 +39,7 @@ export class World {
     }
 
     step(dt) {
+        this.dt = dt;
         this.clearForces();
         this.applyForces();
         this.Integrator.step(this, dt);
