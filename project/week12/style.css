@@ -266,6 +266,12 @@ button:disabled {
     font: 700 0.8rem monospace;
 }
 
+.level-stars {
+    margin-top: 6px;
+    color: #facc15;
+    font: 700 0.8rem monospace;
+}
+
 .level-status {
     margin-top: 7px;
     color: #60caff;

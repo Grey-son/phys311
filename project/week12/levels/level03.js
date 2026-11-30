@@ -80,5 +80,11 @@ export default {
     flag: {
         pos: [15, -10],
         radius: 0.85
-    }
+    },
+
+    stars: [
+        { pos: [-9, 11], radius: 0.55 },
+        { pos: [10, 11], radius: 0.55 },
+        { pos: [10, -11], radius: 0.55 }
+    ]
 };

@@ -1,4 +1,5 @@
 const STORAGE_KEY = "gravity-slingshot-progress";
+const STAR_STORAGE_KEY = "gravity-slingshot-stars";
 
 export function createScreenManager(levels) {
 
@@ -36,6 +37,51 @@ export function createScreenManager(levels) {
     }
 
     const unlocked = loadProgress();
+
+    function loadStarProgress() {
+        try {
+            const saved = JSON.parse(
+                localStorage.getItem(STAR_STORAGE_KEY)
+            );
+
+            return saved && typeof saved === "object"
+                ? saved
+                : {};
+        } catch (error) {
+            console.warn("Could not load star progress:", error);
+            return {};
+        }
+    }
+
+    const starProgress = loadStarProgress();
+
+    function saveStarProgress() {
+        try {
+            localStorage.setItem(
+                STAR_STORAGE_KEY,
+                JSON.stringify(starProgress)
+            );
+        } catch (error) {
+            console.warn("Could not save star progress:", error);
+        }
+    }
+
+    function updateStarCount(levelId, collected, total) {
+        const previous = starProgress[levelId] ?? 0;
+
+        const boundedCount = Math.max(
+            0,
+            Math.min(collected, total)
+        );
+
+        // Preserve the best result achieved on this level.
+        starProgress[levelId] = Math.max(
+            previous,
+            boundedCount
+        );
+
+        saveStarProgress();
+    }
 
     // Always unlock the first level.
     if (levels.length > 0) {
@@ -148,6 +194,18 @@ export function createScreenManager(levels) {
             par.className = "level-par";
             par.textContent = `PAR ${level.par}`;
 
+            const starCount = document.createElement("span");
+            starCount.className = "level-stars";
+
+            const totalStars = level.stars?.length ?? 0;
+
+            const collectedStars = Math.min(
+                starProgress[level.id] ?? 0,
+                totalStars
+            );
+
+            starCount.textContent = `★ ${collectedStars}/${totalStars}`;
+
             const status = document.createElement("span");
             status.className = "level-status";
 
@@ -160,6 +218,7 @@ export function createScreenManager(levels) {
                 title,
                 description,
                 par,
+                starCount,
                 status
             );
 
@@ -181,6 +240,7 @@ export function createScreenManager(levels) {
         renderLevelSelect,
 
         completeLevel,
+        updateStarCount,
         firstUnlocked,
         nextLevel,
         isUnlocked

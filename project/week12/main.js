@@ -3,6 +3,7 @@ import { Body } from "./engine/body.js";
 import { World } from "./engine/world.js";
 import { VelocityVerlet } from "./engine/verlet.js";
 import { Flag } from "./engine/flag.js";
+import { Star } from "./engine/star.js";
 import {NewtonianGravity, SlingshotForce, SlidingFriction} from "./engine/forces.js";
 import { BodyCollisions } from "./engine/collisions.js";
 
@@ -36,6 +37,7 @@ const MAX_FRAME = 0.1;
 let world;
 let projectile;
 let flag;
+let stars = [];
 let sling;
 let camera;
 
@@ -99,6 +101,14 @@ function resetWorld(level = currentLevel) {
         pos: new Vec2(...level.flag.pos),
         radius: level.flag.radius
     });
+
+    // Create collectible stars for this level.
+    stars = (level.stars ?? []).map(data => new Star({
+        pos: new Vec2(...data.pos),
+        radius: data.radius
+    }));
+
+    screens.updateStarCount(level.id, 0, stars.length);
     
     // Physics configuration
     const physics = level.physics;
@@ -223,6 +233,26 @@ function updateStrokeDisplay(gravity = getGravityInfo()) {
         `DIRECTION ${gravity.direction}`,
         `ANGLE     ${gravity.angle.toFixed(2)}°`
     ].join("\n");
+}
+
+function checkStarCollection() {
+    if (!projectile || !currentLevel || stars.length === 0) {return;}
+
+    let changed = false;
+
+    for (const star of stars) {
+        if (star.collectIfTouched(projectile)) {changed = true;}
+    }
+
+    if (changed) {
+        const collected = stars.filter(star => star.collected).length;
+        screens.updateStarCount(
+            currentLevel.id,
+            collected,
+            stars.length
+        );
+        draw();
+    }
 }
 
 function checkWin() {
@@ -532,6 +562,74 @@ function drawSling() {
     ctx.restore();
 }
 
+function drawStar(star) {
+    const x = camera.toScreenX(star.pos.x);
+    const y = camera.toScreenY(star.pos.y);
+
+    const r = Math.max(
+        5,
+        camera.toScreenLen(star.radius)
+    );
+
+    const color = star.collected
+        ? "#ffd700"
+        : "#d9f3ff";
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-Math.PI / 2);
+
+    ctx.beginPath();
+
+    // Five-pointed star.
+    for (let i = 0; i < 10; i++) {
+        const angle = i * Math.PI / 5;
+
+        const radius = i % 2 === 0
+            ? r
+            : r * 0.43;
+
+        const px = Math.cos(angle) * radius;
+        const py = Math.sin(angle) * radius;
+
+        if (i === 0) {
+            ctx.moveTo(px, py);
+        } else {
+            ctx.lineTo(px, py);
+        }
+    }
+
+    ctx.closePath();
+
+    ctx.fillStyle = color;
+
+    ctx.shadowColor = star.collected
+        ? "#ffd700"
+        : "#8bdcff";
+
+    ctx.shadowBlur = star.collected ? 22 : 8;
+
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+
+    ctx.lineWidth = Math.max(1, r * 0.09);
+
+    ctx.strokeStyle = star.collected
+        ? "#fff2a6"
+        : "#ffffff";
+
+    ctx.stroke();
+
+    ctx.restore();
+}
+
+function drawStars() {
+    for (const star of stars) {
+        drawStar(star);
+    }
+}
+
 function drawFlag() {
     if (!flag) return;
 
@@ -605,6 +703,7 @@ function draw() {
     drawGhostTrajectory(ctx, camera, ghostTrajectory);
 
     drawFlag();
+    drawStars();
 
     for (const body of world.bodies) {drawBody(body);}
 
@@ -839,6 +938,7 @@ function frame(nowMs) {
                 const previousPosition = projectile.pos.clone();
                 world.step(DT);
                 accumulator -= DT;
+                checkStarCollection();
                 checkWin(previousPosition);
                 if (won) {accumulator = 0; break;}
             }
