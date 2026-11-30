@@ -692,6 +692,61 @@ function drawFlag() {
     ctx.restore();
 }
 
+function drawScaleBar() {
+    const dpr = window.devicePixelRatio || 1;
+
+    // Convert 5 meters into screen pixels.
+    const barLength = camera.toScreenLen(5);
+
+    const margin = 24 * dpr;
+    const x = margin;
+    const y = canvas.height - margin;
+
+    ctx.save();
+
+    // Subtle background for readability.
+    ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+    ctx.fillRect(
+        x - 8 * dpr,
+        y - 35 * dpr,
+        barLength + 16 * dpr,
+        48 * dpr
+    );
+
+    // Scale bar.
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 3 * dpr;
+
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + barLength, y);
+    ctx.stroke();
+
+    // End ticks.
+    ctx.lineWidth = 2 * dpr;
+
+    for (const px of [x, x + barLength]) {
+        ctx.beginPath();
+        ctx.moveTo(px, y - 5 * dpr);
+        ctx.lineTo(px, y + 5 * dpr);
+        ctx.stroke();
+    }
+
+    // Label.
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `bold ${12 * dpr}px system-ui`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+
+    ctx.fillText(
+        "5 m",
+        x + barLength / 2,
+        y - 8 * dpr
+    );
+
+    ctx.restore();
+}
+
 // Drawing: scene
 function draw() {
 
@@ -756,6 +811,8 @@ function draw() {
 
         dtDenom: Math.round(1 / DT)
     });
+
+    drawScaleBar();
 }
 
 function startLevel(level) {
